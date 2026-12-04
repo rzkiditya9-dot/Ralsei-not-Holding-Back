@@ -1,2 +1,42 @@
 # Google App Engine generated folder
 appengine-generated/
+
+name: Ralsei Mod Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: windows-2022
+
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC x86
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x86
+
+      - name: Checkout CharacterEngine
+        uses: actions/checkout@v4
+        with:
+          repository: SokuDev/CharacterEngine
+          ref: master
+          path: engine
+          submodules: recursive
+
+      - name: Configure
+        run: cmake -S engine -B engine/build -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=Release
+
+      - name: Compile
+        run: cmake --build engine/build --target CharacterEngine
+
+      - name: Upload DLL
+        uses: actions/upload-artifact@v4
+        with:
+          name: CharacterEngine-Baseline
+          path: engine/build/CharacterEngine.dll
